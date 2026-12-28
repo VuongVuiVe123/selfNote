@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SelfNote</title>
+<link rel="icon" href="/icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#3a2396">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-pin" viewBox="0 0 20 20"><path d="M7 3h6l-1 5 3 3H5l3-3zM10 11v6"/></symbol>
+<symbol id="i-more" viewBox="0 0 20 20"><path d="M4 10h.01M10 10h.01M16 10h.01" stroke-width="3"/></symbol>
+<symbol id="i-list" viewBox="0 0 20 20"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 20 20"><path d="M3 3h14v14H3zM6 10l3 3 5-6"/></symbol>
+<symbol id="i-quote" viewBox="0 0 20 20"><path d="M4 4v12M8 6h9M8 10h9M8 14h6"/></symbol>
+<symbol id="i-code" viewBox="0 0 20 20"><path d="M7 5l-5 5 5 5M13 5l5 5-5 5"/></symbol>
+<symbol id="i-table" viewBox="0 0 20 20"><path d="M2 4h16v12H2zM2 8h16M8 4v12"/></symbol>
+<symbol id="i-mic" viewBox="0 0 20 20"><path d="M10 2a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 10 2zM4 9a6 6 0 0 0 12 0M10 15v3"/></symbol>
+<symbol id="i-clip" viewBox="0 0 20 20"><path d="M15 9l-6 6a3.5 3.5 0 0 1-5-5l7-7a2.3 2.3 0 0 1 3.3 3.3l-6.6 6.6a1 1 0 0 1-1.6-1.6L12 5.5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></symbol>
+</defs></svg>
+
+<div id="app">
+<nav id="side" aria-label="Danh sách ghi chú">
+  <h1>SelfNote</h1>
+  <button class="new" data-act="new" title="Alt+N">Ghi chú mới</button>
+  <input id="find" type="search" placeholder="Tìm trong sổ (Ctrl+K)" aria-label="Tìm trong sổ" autocomplete="off">
+  <button id="today" data-act="today"></button>
+  <div id="tags"></div>
+  <div id="list"></div>
+  <footer><button data-act="trash">Thùng rác</button><button data-act="export-all">Xuất tất cả</button><button data-act="settings">Cài đặt</button></footer>
+</nav>
+<div id="shade" data-act="side"></div>
+
+<main id="main" data-pane="note">
+  <div id="panes"><button data-act="side" class="ic" aria-label="Mở danh sách"><svg><use href="#i-menu"/></svg></button><button data-act="pane" data-v="note">Ghi chú</button><button data-act="pane" data-v="ai">Học với Claude</button></div>
+  <section id="page" aria-label="Trang ghi chú">
+    <header>
+      <div class="meta"><button data-act="side" class="ic only-mid" aria-label="Mở danh sách"><svg><use href="#i-menu"/></svg></button><input id="subject" list="subjects" placeholder="Môn học" aria-label="Môn học" autocomplete="off"><datalist id="subjects"></datalist><input id="ntags" placeholder="Nhãn, cách nhau bằng dấu phẩy" aria-label="Nhãn" autocomplete="off">
+        <span id="stat" role="status"></span>
+        <button id="pin" data-act="pin" class="ic" title="Ghim lên đầu" aria-label="Ghim"><svg><use href="#i-pin"/></svg></button>
+        <button data-act="look">Kiểu giấy</button>
+        <button data-act="more" class="ic" title="Thêm" aria-label="Thêm"><svg><use href="#i-more"/></svg></button></div>
+      <input id="title" placeholder="Chủ đề" aria-label="Chủ đề" autocomplete="off">
+      <div id="fmt" role="toolbar" aria-label="Định dạng">
+        <button data-act="view" id="viewbtn" title="Ctrl+E">Xem</button><i></i>
+        <span class="tools"><button data-f="h" title="Tiêu đề nhỏ"><b>H</b></button><button data-f="b" title="In đậm (Ctrl+B)"><b>B</b></button><button data-f="i" title="In nghiêng (Ctrl+I)"><em>I</em></button><button data-f="m" title="Tô sáng"><mark>A</mark></button><button data-f="ul" title="Gạch đầu dòng" aria-label="Gạch đầu dòng"><svg><use href="#i-list"/></svg></button><button data-f="todo" title="Danh sách việc" aria-label="Danh sách việc"><svg><use href="#i-check"/></svg></button><button data-f="q" title="Trích dẫn" aria-label="Trích dẫn"><svg><use href="#i-quote"/></svg></button><button data-f="code" title="Khối code" aria-label="Khối code"><svg><use href="#i-code"/></svg></button><button data-f="table" title="Bảng" aria-label="Bảng"><svg><use href="#i-table"/></svg></button><i></i></span>
+        <button id="mic" data-act="mic" title="Đọc để ghi chú" aria-label="Đọc để ghi chú"><svg><use href="#i-mic"/></svg></button><button data-act="attach" title="Chèn file hoặc ảnh vào trang này" aria-label="Chèn file"><svg><use href="#i-clip"/></svg></button>
+      </div>
+      <div id="job" hidden><span></span><button data-act="job-stop">Dừng</button></div>
+    </header>
+    <div id="sheet"><textarea id="body" aria-label="Nội dung ghi chú" spellcheck="false" placeholder="Vừa học được gì? Viết theo ý hiểu của mình, sai cũng được.&#10;&#10;Bôi đen một đoạn để hỏi Claude về đoạn đó. Dán ảnh hoặc kéo thả file vào đây cũng được."></textarea><div id="view" class="md" tabindex="0" hidden></div></div>
+  </section>
+
+  <section id="ai" aria-label="Học với Claude">
+    <div id="tabs" role="tablist"><button role="tab" data-act="tab" data-v="chat">Trò chuyện</button><button role="tab" data-act="tab" data-v="test">Kiểm tra <b id="n-miss"></b></button><button role="tab" data-act="tab" data-v="cards">Thẻ nhớ <b id="n-due"></b></button></div>
+    <div id="health" hidden></div>
+    <div id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div id="chips"></div>
+      <div id="pend" hidden><span></span><button data-act="skip">Bỏ qua</button></div>
+      <div id="quote" hidden><span></span><button data-act="unquote" aria-label="Bỏ đoạn trích">Bỏ</button></div>
+      <form id="form"><textarea id="say" rows="1" aria-label="Nhắn cho Claude"></textarea><button id="send">Gửi</button></form>
+      <div id="opts"><label>Claude đọc <select id="scope"><option value="note">trang này</option><option value="subject">cả môn</option><option value="all">cả sổ</option></select></label><label>Giảng <select id="level"><option value="de">thật dễ hiểu</option><option value="vua">mức sinh viên</option><option value="sau">chuyên sâu</option></select></label><label><input type="checkbox" id="web"> Tra web</label></div>
+    </div>
+    <div id="test" hidden></div>
+    <div id="cards" hidden></div>
+  </section>
+</main>
+</div>
+
+<div id="pop" role="toolbar" aria-label="Hỏi về đoạn đã chọn" hidden></div>
+<div id="menu" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="drop" hidden>Thả file vào đây</div>
+<div id="toast" role="status" hidden><span></span><button data-act="toast-do"></button><button data-act="toast-x">Đóng</button></div>
+<input type="file" id="file" multiple hidden accept=".md,.txt,.docx,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.gif">
+<script type="module" src="/app.js"></script>
+</body>
+</html>

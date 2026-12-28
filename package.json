@@ -1,0 +1,10 @@
+{
+  "name": "selfnote",
+  "version": "1.0.0",
+  "description": "Sổ ghi chú học tập chạy trên máy, trò chuyện với Claude qua Claude Code",
+  "type": "module",
+  "private": true,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.13" }
+}
