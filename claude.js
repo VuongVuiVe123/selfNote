@@ -55,7 +55,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const fail = (code, message) => Object.assign(new Error(message), { code });
 
 /** Chạy một lượt. Trả về {text, session}. onText nhận phần chữ mới. */
-export function ask({ prompt, session, keep, model, web, readDir, signal, onText }) {
+export function ask({ prompt, session, keep, model, web, readDir, slow, signal, onText }) {
   return new Promise((resolve, reject) => {
     if (!bin && status().state === 'missing') return reject(fail('missing', 'Chưa tìm thấy Claude Code trên máy.'));
     const a = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--strict-mcp-config', '--system-prompt-file', SYS];
@@ -71,7 +71,7 @@ export function ask({ prompt, session, keep, model, web, readDir, signal, onText
     const stop = () => { if (WIN) { try { execFileSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch {} } else p.kill(); };
     const end = f => { if (over) return; over = true; clearTimeout(timer); signal?.removeEventListener('abort', onAbort); f(); };
     const onAbort = () => { stop(); end(() => reject(fail('aborted', 'Đã dừng.'))); };
-    const timer = setTimeout(() => { stop(); end(() => reject(fail('timeout', 'Claude trả lời quá lâu nên app đã dừng.'))); }, readDir ? 15 * 60e3 : 5 * 60e3);
+    const timer = setTimeout(() => { stop(); end(() => reject(fail('timeout', 'Claude trả lời quá lâu nên app đã dừng.'))); }, readDir || slow ? 15 * 60e3 : 5 * 60e3);
     if (signal?.aborted) return onAbort();
     signal?.addEventListener('abort', onAbort);
     p.on('error', () => end(() => reject(fail('missing', 'Không mở được Claude Code.'))));

@@ -31,6 +31,13 @@ CREATE TABLE IF NOT EXISTS mistakes(
 CREATE TABLE IF NOT EXISTS cards(
   id INTEGER PRIMARY KEY, note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   front TEXT NOT NULL, back TEXT NOT NULL, box INTEGER NOT NULL DEFAULT 0, due INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sections(name TEXT PRIMARY KEY, color TEXT NOT NULL DEFAULT '', pos INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS docs(
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, ext TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL DEFAULT '', size INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, deleted INTEGER);
+CREATE TABLE IF NOT EXISTS outs(
+  id INTEGER PRIMARY KEY, note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, meta TEXT NOT NULL DEFAULT '{}', created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS commands(id INTEGER PRIMARY KEY, name TEXT NOT NULL, prompt TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `);
@@ -41,8 +48,25 @@ export const all = (sql, ...p) => q(sql).all(...p);
 export const get = (sql, ...p) => q(sql).get(...p);
 export const run = (sql, ...p) => q(sql).run(...p);
 
-// Ghi chú trong thùng rác quá 30 ngày thì xóa hẳn
-run('DELETE FROM notes WHERE deleted IS NOT NULL AND deleted < ?', Date.now() - 30 * 864e5);
+/** Mục (môn học) có bảng riêng để giữ được màu, thứ tự và cả mục đang trống. Ghi chú chỉ ghi tên mục. */
+const TINT = ['xanh', 'la', 'cam', 'do'];
+export function section(name, color) {
+  if (!name || get('SELECT 1 FROM sections WHERE name=?', name)) return;
+  const { n, p } = get('SELECT COUNT(*) n, COALESCE(MAX(pos),0) p FROM sections'); run('INSERT INTO sections(name,color,pos) VALUES(?,?,?)', name, color || TINT[n % TINT.length], p + 1);
+}
+run('UPDATE notes SET subject=trim(subject) WHERE subject<>trim(subject)');
+for (const r of all('SELECT DISTINCT subject FROM notes WHERE deleted IS NULL ORDER BY subject')) section(r.subject);
+
+/** Xóa hẳn tài liệu. Ghi chú nào còn dùng ảnh lấy từ file đó thì giữ file lại. */
+export function dropDoc(id) {
+  run('DELETE FROM docs WHERE id=?', id);
+  if (/^[0-9a-f-]{36}$/.test(id) && !get('SELECT 1 FROM notes WHERE instr(body,?)', `/files/${id}/`)) fs.rmSync(path.join(FILES, id), { recursive: true, force: true });
+}
+
+// Ghi chú và tài liệu trong thùng rác quá 30 ngày thì xóa hẳn
+const OLD = Date.now() - 30 * 864e5;
+run('DELETE FROM notes WHERE deleted IS NOT NULL AND deleted < ?', OLD);
+for (const d of all('SELECT id FROM docs WHERE deleted IS NOT NULL AND deleted < ?', OLD)) try { dropDoc(d.id); } catch (e) { console.error('Chưa xóa được tài liệu:', e.message); }
 
 // Mỗi ngày một bản sao, giữ 7 bản gần nhất
 try {
